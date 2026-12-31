@@ -4,6 +4,9 @@ on:
   pull_request:
     types: [closed]
 
+permissions:
+  contents: write # push to gh-pages
+
 jobs:
   doc-preview-cleanup:
     runs-on: ubuntu-latest

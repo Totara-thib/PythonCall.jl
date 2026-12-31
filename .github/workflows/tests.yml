@@ -10,10 +10,16 @@ on:
     tags:
     - '*'
 
+permissions:
+  contents: read
+
 jobs:
   julia:
     name: Julia (${{ matrix.jlversion }}, ${{ matrix.os }}, ${{ matrix.pythonexe }} ${{ matrix.pyversion}})
     runs-on: ${{ matrix.os }}
+    permissions:
+      actions: write # julia-actions/cache deletes old caches
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +43,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Julia ${{ matrix.jlversion }}
         uses: julia-actions/setup-julia@v3
@@ -120,6 +128,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.pyversion }}
         uses: actions/setup-python@v7
