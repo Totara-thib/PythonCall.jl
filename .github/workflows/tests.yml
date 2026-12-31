@@ -42,16 +42,16 @@ jobs:
           pyversion: '3.15t'
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Julia ${{ matrix.jlversion }}
-        uses: julia-actions/setup-julia@v3
+        uses: julia-actions/setup-julia@v3.0.3
         with:
           version: ${{ matrix.jlversion }}
 
-      - uses: julia-actions/cache@v3
+      - uses: julia-actions/cache@v3.5.0
 
       # The package cache includes Conda's build configuration, but not its root environment.
       - name: Rebuild Conda configuration
@@ -65,13 +65,13 @@ jobs:
           Pkg.build("Conda")
 
       - name: Build package
-        uses: julia-actions/julia-buildpkg@v1
+        uses: julia-actions/julia-buildpkg@v1.7.0
         env:
           PYTHON: python
       
       - name: Install Python
         id: setup-python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         if: ${{ matrix.pythonexe == 'python' }}
         with:
           python-version: ${{ matrix.pyversion }}
@@ -87,7 +87,7 @@ jobs:
           PYTHON: ${{ case(matrix.pythonexe == 'python', steps.setup-python.outputs.python-path, 'python') }}
 
       - name: Run tests
-        uses: julia-actions/julia-runtest@v1
+        uses: julia-actions/julia-runtest@v1.13.0
         env:
           JULIA_DEBUG: ${{ runner.debug == '1' && 'PythonCall' || '' }}
           JULIA_NUM_THREADS: '2'
@@ -95,10 +95,10 @@ jobs:
           JULIA_PYTHONCALL_EXE: ${{ case(matrix.pythonexe == 'python', steps.setup-python.outputs.python-path, matrix.pythonexe) }}
 
       - name: Process coverage
-        uses: julia-actions/julia-processcoverage@v1
+        uses: julia-actions/julia-processcoverage@v1.2.2
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v7.2.0
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
@@ -127,12 +127,12 @@ jobs:
       PYTHON_JULIACALL_HANDLE_SIGNALS: 'yes'
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Python ${{ matrix.pyversion }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.pyversion }}
       
@@ -143,13 +143,13 @@ jobs:
       #     assert ssl.OPENSSL_VERSION_INFO < (3, 5)
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v7.6.0
         with:
           python-version: ${{ matrix.pyversion }}
   
       - name: Set up Julia
         id: setup_julia
-        uses: julia-actions/setup-julia@v3
+        uses: julia-actions/setup-julia@v3.0.3
 
       - name: Set up test Julia project
         if: ${{ matrix.juliaexe == 'julia' }}
@@ -183,6 +183,6 @@ jobs:
           PYTHON_JULIACALL_PROJECT: ${{ env.MANUAL_TEST_PROJECT }}
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v7.2.0
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
